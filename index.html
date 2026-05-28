@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Finanças Pessoais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Estilo para link de navegação ativo */
+        .nav-link.active {
+            background-color: #0d9488; /* teal-600 */
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="flex h-screen">
+        <!-- Navegação Lateral -->
+        <nav class="w-64 bg-teal-800 text-white flex flex-col p-4 shadow-lg">
+            <h1 class="text-2xl font-bold text-center mb-10">FINANÇAS WEB</h1>
+            <ul class="flex flex-col gap-2">
+                <li>
+                    <a href="#" id="nav-visao-geral" class="nav-link active flex items-center gap-3 p-3 rounded-lg hover:bg-teal-700 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span>Visão Geral</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="acompanhamento.html" id="nav-lancamentos" class="nav-link flex items-center gap-3 p-3 rounded-lg hover:bg-teal-700 transition-colors">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                        <span>Acompanhamento Mensal</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Conteúdo Principal -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+             <!-- Cabeçalho -->
+            <header class="bg-white text-gray-800 shadow-md p-4">
+                <h1 id="header-title" class="text-xl font-bold">Visão Geral</h1>
+            </header>
+
+            <!-- Visão Geral -->
+            <main id="view-visao-geral" class="flex-1 p-4 md:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-auto">
+                <!-- Coluna Principal (Projeção e Resumo) -->
+                <div class="lg:col-span-2 flex flex-col gap-6">
+                    <!-- Cards de Resumo -->
+                    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase">Saldo Atual</h3>
+                            <p id="saldo-atual" class="text-3xl font-bold text-teal-600 mt-2">R$ 0,00</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase">Receitas (Mês)</h3>
+                            <p id="receitas-mensais" class="text-3xl font-bold text-green-500 mt-2">R$ 0,00</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow-md text-center">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase">Despesas (Mês)</h3>
+                            <p id="despesas-mensais" class="text-3xl font-bold text-red-500 mt-2">R$ 0,00</p>
+                        </div>
+                    </section>
+                    <!-- Tabela de Projeção Futura -->
+                    <section class="bg-white p-6 rounded-lg shadow-md flex-1 flex flex-col">
+                        <h2 class="text-xl font-bold mb-4">Projeção Futura - Saldo Mensal</h2>
+                        <div class="flex-1 overflow-auto table-container">
+                            <table class="w-full text-left">
+                                <thead class="sticky top-0 bg-gray-200">
+                                    <tr>
+                                        <th class="p-3 font-semibold text-sm">Mês/Ano</th>
+                                        <th class="p-3 font-semibold text-sm">Receitas</th>
+                                        <th class="p-3 font-semibold text-sm">Despesas</th>
+                                        <th class="p-3 font-semibold text-sm">Saldo Projetado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-projecao" class="divide-y divide-gray-200">
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <!-- Coluna Lateral (Novo Lançamento e Configurações) -->
+                <aside class="bg-white p-6 rounded-lg shadow-md flex flex-col gap-6">
+                    <!-- Formulário de Novo Lançamento -->
+                    <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+                        <h2 class="text-xl font-bold text-center mb-4">Novo Lançamento</h2>
+                        <form id="form-lancamento" class="space-y-4">
+                            <div>
+                                <label for="tipo" class="block text-sm font-medium text-gray-700">Tipo</label>
+                                <select id="tipo" name="tipo" class="mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm">
+                                    <option value="receita">Receita</option>
+                                    <option value="despesa">Despesa</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="valor" class="block text-sm font-medium text-gray-700">Valor (R$)</label>
+                                <input type="number" step="0.01" id="valor" name="valor" class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Ex: 50,00" required>
+                            </div>
+                            <div>
+                                <label for="descricao" class="block text-sm font-medium text-gray-700">Descrição</label>
+                                <input type="text" id="descricao" name="descricao" class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Ex: Salário" required>
+                            </div>
+                            <div>
+                                <label for="data" class="block text-sm font-medium text-gray-700">Data</label>
+                                <input type="date" id="data" name="data" class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm" required>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="repetir" name="repetir" type="checkbox" class="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded">
+                                <label for="repetir" class="ml-2 block text-sm text-gray-900">Repetir mensalmente</label>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 text-white py-2 px-4 rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 font-semibold">
+                                Inserir Lançamento
+                            </button>
+                        </form>
+                    </div>
+                    <!-- Configurações de Projeção -->
+                    <div class="bg-gray-50 border border-gray-200 p-5 rounded-lg">
+                        <h2 class="text-xl font-bold text-center mb-4">Configurações</h2>
+                        <div>
+                            <label for="saldo-inicial" class="block text-sm font-medium text-gray-700">Saldo Inicial (R$)</label>
+                            <input type="number" step="0.01" id="saldo-inicial" class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm" placeholder="Seu saldo de partida">
+                        </div>
+                        <div class="mt-4">
+                            <label for="meses-projecao" class="block text-sm font-medium text-gray-700">Meses para projeção</label>
+                            <input type="number" id="meses-projecao" value="24" class="mt-1 block w-full py-2 px-3 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm">
+                        </div>
+                        <button id="btn-atualizar-config" class="mt-4 w-full bg-gray-600 text-white py-2 px-4 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 font-semibold">
+                            Atualizar e Recalcular
+                        </button>
+                    </div>
+                </aside>
+            </main>
+
+            <!-- Acompanhamento Mensal -->
+            <main id="view-lancamentos" class="hidden flex-1 p-4 md:p-6 lg:p-8 flex flex-col gap-6 overflow-auto">
+                <section class="bg-white p-6 rounded-lg shadow-md flex-1 flex flex-col">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h2 class="text-xl font-bold">Acompanhamento Mensal Detalhado</h2>
+                        <div class="flex items-center gap-2">
+                            <label for="mes-select" class="text-sm font-medium">Mês:</label>
+                            <select id="mes-select" class="py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"></select>
+                            <label for="ano-select" class="text-sm font-medium">Ano:</label>
+                            <select id="ano-select" class="py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"></select>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-auto table-container">
+                        <table class="w-full text-left">
+                            <thead class="sticky top-0 bg-gray-200">
+                                <tr>
+                                    <th class="p-3 font-semibold text-sm">Dia</th>
+                                    <th class="p-3 font-semibold text-sm">Entradas</th>
+                                    <th class="p-3 font-semibold text-sm">Saídas</th>
+                                    <th class="p-3 font-semibold text-sm">Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-mensal" class="divide-y divide-gray-200">
+                                <!-- Linhas do acompanhamento mensal -->
+                            </tbody>
+                        </table>
+                    </div>
+                     <div id="resumo-mensal" class="mt-4 pt-4 border-t-2 border-gray-200 grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div>
+                            <h4 class="text-sm font-semibold text-gray-500 uppercase">Total Entradas</h4>
+                            <p id="total-entradas-mes" class="text-xl font-bold text-green-500 mt-1">R$ 0,00</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-gray-500 uppercase">Total Saídas</h4>
+                            <p id="total-saidas-mes" class="text-xl font-bold text-red-500 mt-1">R$ 0,00</p>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-gray-500 uppercase">Saldo do Mês</h4>
+                            <p id="saldo-final-mes" class="text-xl font-bold text-gray-700 mt-1">R$ 0,00</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- ELEMENTOS DA DOM ---
+            const formLancamento = document.getElementById('form-lancamento');
+            const saldoAtualEl = document.getElementById('saldo-atual');
+            const receitasMensaisEl = document.getElementById('receitas-mensais');
+            const despesasMensaisEl = document.getElementById('despesas-mensais');
+            const tabelaProjecaoEl = document.getElementById('tabela-projecao');
+            const saldoInicialInput = document.getElementById('saldo-inicial');
+            const mesesProjecaoInput = document.getElementById('meses-projecao');
+            const btnAtualizarConfig = document.getElementById('btn-atualizar-config');
+            const dataInput = document.getElementById('data');
+
+            // Navegação
+            const navVisaoGeral = document.getElementById('nav-visao-geral');
+            const navLancamentos = document.getElementById('nav-lancamentos');
+            const viewVisaoGeral = document.getElementById('view-visao-geral');
+            const viewLancamentos = document.getElementById('view-lancamentos');
+            const headerTitle = document.getElementById('header-title');
+
+            // View Lançamentos
+            const mesSelect = document.getElementById('mes-select');
+            const anoSelect = document.getElementById('ano-select');
+            const tabelaMensalEl = document.getElementById('tabela-mensal');
+            const totalEntradasMesEl = document.getElementById('total-entradas-mes');
+            const totalSaidasMesEl = document.getElementById('total-saidas-mes');
+            const saldoFinalMesEl = document.getElementById('saldo-final-mes');
+            
+
+            // --- ESTADO DA APLICAÇÃO ---
+            let saldoInicial = 0;
+            let lancamentos = [];
+            let currentView = 'visao-geral';
+
+            // --- FUNÇÕES DE FORMATAÇÃO ---
+            const formatarMoeda = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const formatarMesAno = (data) => `${(data.getMonth() + 1).toString().padStart(2, '0')}/${data.getFullYear()}`;
+
+            // --- LÓGICA DE NAVEGAÇÃO ---
+            const switchView = (viewName) => {
+                currentView = viewName;
+                viewVisaoGeral.classList.add('hidden');
+                viewLancamentos.classList.add('hidden');
+                navVisaoGeral.classList.remove('active');
+                navLancamentos.classList.remove('active');
+
+                if (viewName === 'visao-geral') {
+                    viewVisaoGeral.classList.remove('hidden');
+                    navVisaoGeral.classList.add('active');
+                    headerTitle.textContent = 'Visão Geral';
+                } else if (viewName === 'lancamentos') {
+                    viewLancamentos.classList.remove('hidden');
+                    navLancamentos.classList.add('active');
+                    headerTitle.textContent = 'Acompanhamento Mensal';
+                    // Inicializa a view de lançamentos
+                    popularSeletoresMesAno();
+                    gerarVisaoMensal();
+                }
+            };
+            
+            navVisaoGeral.addEventListener('click', (e) => { e.preventDefault(); switchView('visao-geral'); });
+            navLancamentos.addEventListener('click', (e) => { e.preventDefault(); switchView('lancamentos'); });
+            
+            // --- FUNÇÕES PRINCIPAIS ---
+            const atualizarInterface = () => {
+                calcularResumo();
+                gerarProjecao();
+                if(currentView === 'lancamentos') {
+                    gerarVisaoMensal();
+                }
+            };
+
+            const calcularResumo = () => {
+                const hoje = new Date();
+                const mesAtual = hoje.getMonth();
+                const anoAtual = hoje.getFullYear();
+
+                let totalReceitas = 0;
+                let totalDespesas = 0;
+                let saldoTotal = saldoInicial;
+
+                lancamentos.forEach(lanc => {
+                    saldoTotal += (lanc.tipo === 'receita' ? lanc.valor : -lanc.valor);
+                    const dataLanc = new Date(lanc.data + 'T00:00:00');
+                    if (dataLanc.getMonth() === mesAtual && dataLanc.getFullYear() === anoAtual) {
+                        if (lanc.tipo === 'receita') totalReceitas += lanc.valor;
+                        else totalDespesas += lanc.valor;
+                    }
+                });
+
+                saldoAtualEl.textContent = formatarMoeda(saldoTotal);
+                receitasMensaisEl.textContent = formatarMoeda(totalReceitas);
+                despesasMensaisEl.textContent = formatarMoeda(totalDespesas);
+                saldoAtualEl.classList.toggle('text-red-500', saldoTotal < 0);
+                saldoAtualEl.classList.toggle('text-teal-600', saldoTotal >= 0);
+            };
+
+            const gerarProjecao = () => {
+                tabelaProjecaoEl.innerHTML = '';
+                const mesesParaProjetar = parseInt(mesesProjecaoInput.value) || 24;
+                const dataInicio = new Date();
+                
+                let saldoProjetadoAcumulado = saldoInicial;
+                lancamentos.forEach(l => saldoProjetadoAcumulado += l.tipo === 'receita' ? l.valor : -l.valor);
+
+                const lancamentosRecorrentes = lancamentos.filter(l => l.repetir);
+
+                for (let i = 0; i < mesesParaProjetar; i++) {
+                    const dataMesCorrente = new Date(dataInicio.getFullYear(), dataInicio.getMonth() + i, 1);
+                    const mes = dataMesCorrente.getMonth();
+                    const ano = dataMesCorrente.getFullYear();
+
+                    let receitasMes = 0;
+                    let despesasMes = 0;
+                    
+                    if (i > 0) {
+                        lancamentosRecorrentes.forEach(lanc => {
+                            if (lanc.tipo === 'receita') receitasMes += lanc.valor; else despesasMes += lanc.valor;
+                        });
+                        saldoProjetadoAcumulado += (receitasMes - despesasMes);
+                    } else {
+                        lancamentos.forEach(lanc => {
+                            const dataLanc = new Date(lanc.data + 'T00:00:00');
+                            if (dataLanc.getMonth() === mes && dataLanc.getFullYear() === ano) {
+                                if (lanc.tipo === 'receita') receitasMes += lanc.valor; else despesasMes += lanc.valor;
+                            }
+                        });
+                    }
+                    
+                    const corSaldo = saldoProjetadoAcumulado < 0 ? 'text-red-500' : 'text-gray-800';
+                    const bgCorSaldo = saldoProjetadoAcumulado < 0 ? 'bg-red-100' : 'hover:bg-gray-50 cursor-pointer';
+                    
+                    const linha = document.createElement('tr');
+                    linha.className = bgCorSaldo;
+                    linha.innerHTML = `
+                        <td class="p-3 font-medium">${formatarMesAno(dataMesCorrente)}</td>
+                        <td class="p-3 text-green-600">${formatarMoeda(receitasMes)}</td>
+                        <td class="p-3 text-red-600">${formatarMoeda(despesasMes)}</td>
+                        <td class="p-3 font-bold ${corSaldo}">${formatarMoeda(saldoProjetadoAcumulado)}</td>
+                    `;
+                    linha.dataset.mes = mes;
+                    linha.dataset.ano = ano;
+                    linha.addEventListener('click', () => {
+                        mesSelect.value = mes;
+                        anoSelect.value = ano;
+                        switchView('lancamentos');
+                    });
+                    tabelaProjecaoEl.appendChild(linha);
+                }
+            };
+            
+            // --- LÓGICA DA VIEW DE ACOMPANHAMENTO MENSAL ---
+            
+            const popularSeletoresMesAno = () => {
+                const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+                const anosDisponiveis = [...new Set(lancamentos.map(l => new Date(l.data + 'T00:00:00').getFullYear()))];
+                const anoAtual = new Date().getFullYear();
+                if (!anosDisponiveis.includes(anoAtual)) {
+                    anosDisponiveis.push(anoAtual);
+                }
+                anosDisponiveis.sort((a,b) => a - b);
+
+                mesSelect.innerHTML = meses.map((nome, index) => `<option value="${index}">${nome}</option>`).join('');
+                anoSelect.innerHTML = anosDisponiveis.map(ano => `<option value="${ano}">${ano}</option>`).join('');
+
+                mesSelect.value = new Date().getMonth();
+                anoSelect.value = anoAtual;
+            };
+            
+            const gerarVisaoMensal = () => {
+                const mes = parseInt(mesSelect.value);
+                const ano = parseInt(anoSelect.value);
+                
+                tabelaMensalEl.innerHTML = '';
+
+                // 1. Calcular saldo inicial do mês
+                let saldoInicialMes = saldoInicial;
+                const dataInicioMes = new Date(ano, mes, 1);
+                lancamentos.forEach(lanc => {
+                    const dataLanc = new Date(lanc.data + 'T00:00:00');
+                    if (dataLanc < dataInicioMes) {
+                        saldoInicialMes += (lanc.tipo === 'receita' ? lanc.valor : -lanc.valor);
+                    }
+                });
+
+                // 2. Iterar pelos dias do mês
+                const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+                let saldoCorrente = saldoInicialMes;
+                let totalEntradas = 0;
+                let totalSaidas = 0;
+
+                for (let dia = 1; dia <= diasNoMes; dia++) {
+                    let entradasDia = 0;
+                    let saidasDia = 0;
+
+                    lancamentos.forEach(lanc => {
+                        const dataLanc = new Date(lanc.data + 'T00:00:00');
+                        if (dataLanc.getFullYear() === ano && dataLanc.getMonth() === mes && dataLanc.getDate() === dia) {
+                            if (lanc.tipo === 'receita') {
+                                entradasDia += lanc.valor;
+                            } else {
+                                saidasDia += lanc.valor;
+                            }
+                        }
+                    });
+
+                    saldoCorrente += (entradasDia - saidasDia);
+                    totalEntradas += entradasDia;
+                    totalSaidas += saidasDia;
+
+                    const corSaldo = saldoCorrente < 0 ? 'text-red-500' : 'text-green-600';
+                    const bgCorSaldo = saldoCorrente < 0 ? 'bg-red-50' : 'bg-green-50';
+
+                    if (entradasDia > 0 || saidasDia > 0) { // Mostra apenas dias com movimento
+                        const linha = `
+                            <tr class="${(dia % 2 === 0) ? 'bg-gray-50' : ''}">
+                                <td class="p-3 font-medium">${String(dia).padStart(2, '0')}</td>
+                                <td class="p-3 text-green-600">${formatarMoeda(entradasDia)}</td>
+                                <td class="p-3 text-red-600">${formatarMoeda(saidasDia)}</td>
+                                <td class="p-3 font-bold ${corSaldo} ${bgCorSaldo} rounded-md">${formatarMoeda(saldoCorrente)}</td>
+                            </tr>
+                        `;
+                        tabelaMensalEl.innerHTML += linha;
+                    }
+                }
+                
+                // 3. Atualizar resumo
+                totalEntradasMesEl.textContent = formatarMoeda(totalEntradas);
+                totalSaidasMesEl.textContent = formatarMoeda(totalSaidas);
+                const saldoMes = totalEntradas - totalSaidas;
+                saldoFinalMesEl.textContent = formatarMoeda(saldoMes);
+                saldoFinalMesEl.classList.toggle('text-red-500', saldoMes < 0);
+                saldoFinalMesEl.classList.toggle('text-gray-700', saldoMes >= 0);
+            };
+            
+            mesSelect.addEventListener('change', gerarVisaoMensal);
+            anoSelect.addEventListener('change', gerarVisaoMensal);
+
+
+            // --- MANIPULADORES DE EVENTOS ---
+            formLancamento.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(formLancamento);
+                
+                lancamentos.push({
+                    id: Date.now(),
+                    tipo: formData.get('tipo'),
+                    valor: parseFloat(formData.get('valor')),
+                    descricao: formData.get('descricao'),
+                    data: formData.get('data'),
+                    repetir: formData.get('repetir') === 'on'
+                });
+
+                formLancamento.reset();
+                definirDataPadrao();
+                salvarDados();
+                atualizarInterface();
+            });
+
+            btnAtualizarConfig.addEventListener('click', () => {
+                saldoInicial = parseFloat(saldoInicialInput.value) || 0;
+                salvarDados();
+                atualizarInterface();
+            });
+
+            // --- LOCAL STORAGE ---
+            const salvarDados = () => {
+                localStorage.setItem('financasPessoaisDados', JSON.stringify({ saldoInicial, lancamentos }));
+            };
+
+            const carregarDados = () => {
+                const dadosSalvos = localStorage.getItem('financasPessoaisDados');
+                if (dadosSalvos) {
+                    const dados = JSON.parse(dadosSalvos);
+                    saldoInicial = dados.saldoInicial || 0;
+                    lancamentos = dados.lancamentos || [];
+                    saldoInicialInput.value = saldoInicial;
+                } else {
+                    saldoInicial = 5000;
+                    saldoInicialInput.value = saldoInicial;
+                    lancamentos = [
+                        { id: 1, tipo: 'receita', valor: 7500, descricao: 'Salário Mensal', data: new Date().toISOString().split('T')[0], repetir: true },
+                        { id: 2, tipo: 'despesa', valor: 2200, descricao: 'Aluguel', data: new Date().toISOString().split('T')[0], repetir: true },
+                        { id: 3, tipo: 'despesa', valor: 450, descricao: 'Conta de Luz', data: new Date(new Date().setDate(10)).toISOString().split('T')[0], repetir: false },
+                        { id: 4, tipo: 'despesa', valor: 1500, descricao: 'Supermercado', data: new Date(new Date().setDate(15)).toISOString().split('T')[0], repetir: false },
+                        { id: 5, tipo: 'despesa', valor: 800, descricao: 'Cartão de Crédito', data: new Date(new Date().setDate(20)).toISOString().split('T')[0], repetir: false },
+                    ];
+                }
+            };
+
+            // --- INICIALIZAÇÃO ---
+            const definirDataPadrao = () => {
+                dataInput.value = new Date().toISOString().split('T')[0];
+            };
+
+            const init = () => {
+                carregarDados();
+                definirDataPadrao();
+                switchView('visao-geral'); // Inicia na visão geral
+                atualizarInterface();
+            };
+
+            init();
+        });
+    </script>
+</body>
+</html>
+

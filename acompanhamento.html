@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompanhamento Mensal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .container {
+      max-width: 800px;
+      margin-top: 40px;
+    }
+    .card {
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .progress {
+      height: 22px;
+      border-radius: 12px;
+    }
+    .progress-bar {
+      font-weight: 600;
+    }
+    .alerta {
+      color: red;
+      font-weight: bold;
+    }
+    .verde {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 class="text-center mb-4">📊 Acompanhamento Mensal</h2>
+
+    <div class="card p-4 mb-4">
+      <h5>Resumo do Mês</h5>
+      <p><strong>Receitas:</strong> R$ <span id="totalReceitas">0.00</span></p>
+      <p><strong>Despesas:</strong> R$ <span id="totalDespesas">0.00</span></p>
+      <p><strong>Saldo:</strong> R$ <span id="saldo">0.00</span></p>
+    </div>
+
+    <div class="card p-4 mb-4">
+      <h5>Controle Diário</h5>
+      <p>Você pode gastar até: <strong>R$ <span id="limiteDiario">0.00</span></strong> por dia</p>
+      <p>Gasto médio diário atual: <strong>R$ <span id="gastoMedioDiario">0.00</span></strong></p>
+      <p>Impacto no mês: <span id="impactoMes" class="verde">Equilibrado</span></p>
+      <div class="progress mt-2">
+        <div id="barraProgresso" class="progress-bar bg-success" role="progressbar" style="width: 0%">0%</div>
+      </div>
+    </div>
+
+    <div class="card p-4">
+      <h5>Projeção Anual</h5>
+      <p>Se continuar nesse ritmo, ao final do ano seu saldo será de: <strong>R$ <span id="projecaoAnual">0.00</span></strong></p>
+    </div>
+  </div>
+
+  <script>
+    // Simula dados vindos do sistema principal
+    const lancamentos = [
+      { tipo: 'receita', valor: 5000 },
+      { tipo: 'despesa', valor: 300 },
+      { tipo: 'despesa', valor: 100 },
+      { tipo: 'despesa', valor: 400 },
+      { tipo: 'despesa', valor: 600 }
+    ];
+
+    function calcularAcompanhamento() {
+      const totalReceitas = lancamentos.filter(l => l.tipo === 'receita').reduce((acc, l) => acc + l.valor, 0);
+      const totalDespesas = lancamentos.filter(l => l.tipo === 'despesa').reduce((acc, l) => acc + l.valor, 0);
+      const saldo = totalReceitas - totalDespesas;
+
+      const diasMes = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+      const diaAtual = new Date().getDate();
+      const gastoMedioDiario = totalDespesas / diaAtual;
+      const limiteDiario = saldo / (diasMes - diaAtual + 1);
+
+      const percentual = Math.min(100, ((totalDespesas / totalReceitas) * 100).toFixed(2));
+
+      const barra = document.getElementById('barraProgresso');
+      barra.style.width = `${percentual}%`;
+      barra.textContent = `${percentual}%`;
+
+      if (percentual >= 90) {
+        barra.classList.replace('bg-success', 'bg-danger');
+        document.getElementById('impactoMes').textContent = "⚠️ Gastos altos — reduza despesas!";
+        document.getElementById('impactoMes').className = 'alerta';
+      } else {
+        barra.classList.replace('bg-danger', 'bg-success');
+        document.getElementById('impactoMes').textContent = "✅ Equilibrado";
+        document.getElementById('impactoMes').className = 'verde';
+      }
+
+      const projecaoAnual = saldo * (12 - new Date().getMonth());
+
+      document.getElementById('totalReceitas').textContent = totalReceitas.toFixed(2);
+      document.getElementById('totalDespesas').textContent = totalDespesas.toFixed(2);
+      document.getElementById('saldo').textContent = saldo.toFixed(2);
+      document.getElementById('limiteDiario').textContent = limiteDiario.toFixed(2);
+      document.getElementById('gastoMedioDiario').textContent = gastoMedioDiario.toFixed(2);
+      document.getElementById('projecaoAnual').textContent = projecaoAnual.toFixed(2);
+    }
+
+    calcularAcompanhamento();
+  </script>
+</body>
+</html>
